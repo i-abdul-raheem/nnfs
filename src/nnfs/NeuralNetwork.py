@@ -29,8 +29,14 @@ class NeuralNetwork:
 
     @staticmethod
     def _validate_architecture(arch):
-        if not arch:
+        if arch is None:
             raise ValueError("Architecture is requiered")
+
+        if isinstance(arch, np.ndarray) and arch.ndim != 1:
+            raise ValueError("Architecture must be one-dimensional")
+
+        if not isinstance(arch, (list, tuple, np.ndarray)):
+            raise ValueError("Invalid architecture type")
 
         if len(arch) < 2:
             raise ValueError("At least two layers are required")
@@ -52,11 +58,15 @@ class NeuralNetwork:
 
     @staticmethod
     def _validate_hyperparameters(lr, epochs, batch_size, patience, min_delta):
-        if any(not param for param in [lr, epochs, batch_size, patience, min_delta]):
+        if any(
+            param is None for param in [lr, epochs, batch_size, patience, min_delta]
+        ):
             raise ValueError(
                 "Some required parameters are missing: *[lr, epochs, batch_size, patience, min_delta]"
             )
-        if isinstance(lr, (bool, np.bool_)) or not isinstance(lr, (float, int)):
+        if isinstance(lr, (bool, np.bool_)) or not isinstance(
+            lr, (float, int, np.floating, np.integer)
+        ):
             raise TypeError("Learning rate must be a number")
         if lr <= 0:
             raise ValueError("Learning rate must be positive")
@@ -79,18 +89,29 @@ class NeuralNetwork:
         if patience <= 0:
             raise ValueError("Invalid patience")
         if isinstance(min_delta, (bool, np.bool_)) or not isinstance(
-            min_delta, (float, int)
+            min_delta, (float, int, np.floating, np.integer)
         ):
             raise TypeError("min_delta size must be a number")
-        if min_delta <= 0:
+        if min_delta < 0:
             raise ValueError("Invalid min_delta")
+        if not np.isfinite(lr):
+            raise ValueError("Learning rate (lr) should be finite")
+        if not np.isfinite(min_delta):
+            raise ValueError("min_delta should be finite")
 
-    def _validate_training_data(self, X, y, X_val, y_val):
+    def _validate_X(self, X):
 
-        if any(not param for param in [X, y, X_val, y_val]):
-            raise ValueError(
-                "Some required parameters are missing: *[X, y, X_val, y_val]"
-            )
+        if X is None:
+            raise ValueError("X is required")
+        
+        if not isinstance(X, np.ndarray):
+            raise TypeError("X must be a numpy n-dimensional array")
+        
+        if not np.isfinite(X).all():
+            raise ValueError("X contains NaN or infinity")
+        
+        if not (np.issubdtype(X.dtype, np.integer) or np.issubdtype(X.dtype, np.floating)):
+            raise TypeError("X must have all numeric values")
 
         if X.ndim != 2 or X.shape[1] != self._arch[0]:
             raise ValueError("Invalid input shape")
@@ -98,17 +119,34 @@ class NeuralNetwork:
         if len(X) == 0:
             raise ValueError("Empty dataset")
 
+    def _validate_X_y(self, X, y):
+        
+        self._validate_X(X)
+        
+        if y is None:
+            raise ValueError("y is required")
+        
+        if not isinstance(y, np.ndarray):
+            raise TypeError("y must be a numpy n-dimensional array")
+        
+        if not np.isfinite(y).all():
+            raise ValueError("y contains NaN or infinity")
+        
+        if not (np.issubdtype(y.dtype, np.integer) or np.issubdtype(y.dtype, np.floating)):
+            raise TypeError("y must have all numeric values")
+        
         if y.ndim != 2 or y.shape != (X.shape[0], self._arch[-1]):
             raise ValueError("Invalid target shape")
 
-        if X_val.ndim != 2 or X_val.shape[1] != self._arch[0]:
-            raise ValueError("Invalid input shape")
+    def _validate_training_data(self, X, y, X_val, y_val):
 
-        if len(X_val) == 0:
-            raise ValueError("Empty dataset")
+        if any(param is None for param in [X, y, X_val, y_val]):
+            raise ValueError(
+                "Some required parameters are missing: *[X, y, X_val, y_val]"
+            )
 
-        if y_val.ndim != 2 or y_val.shape != (X_val.shape[0], self._arch[-1]):
-            raise ValueError("Invalid target shape")
+        self._validate_X_y(X, y)
+        self._validate_X_y(X_val, y_val)
 
     def init_params(self):
 
@@ -188,6 +226,7 @@ class NeuralNetwork:
             self.biases[i] = self.biases[i] - (lr * db[i])
 
     def predict(self, X):
+        self._validate_X(X)
         y_hat, _ = self.forward(X)
         return y_hat
 
@@ -243,6 +282,7 @@ class NeuralNetwork:
         self.biases = [b.copy() for b in self.best_biases]
 
     def evaluate(self, X, y):
+        self._validate_X_y(X, y)
         y_pred = self.predict(X)
         return {
             "val_loss": self.loss(y, y_pred),
@@ -309,6 +349,7 @@ class NeuralNetwork:
         print("Output activation: Linear")
 
 
-NeuralNetwork(None)
-NeuralNetwork(42)
-NeuralNetwork("8, 64, 1")
+if __name__ == "__main__":
+    NeuralNetwork(None)
+    NeuralNetwork(42)
+    NeuralNetwork("8, 64, 1")
