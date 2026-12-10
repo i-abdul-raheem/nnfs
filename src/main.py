@@ -1,7 +1,7 @@
 import streamlit as st
 
 st.set_page_config(
-    page_title="NNFS AutoML Studio",
+    page_title="AutoML Studio",
     layout="wide",
 )
 
@@ -17,7 +17,7 @@ if st.session_state.get("df") is not None:
     pages.append(
         st.Page(
             "pages/analysis.py",
-            title="Dataset Analysis",
+            title="Auto EDA",
             icon=":material/analytics:",
         )
     )
