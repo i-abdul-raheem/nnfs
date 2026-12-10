@@ -103,14 +103,16 @@ class NeuralNetwork:
 
         if X is None:
             raise ValueError("X is required")
-        
+
         if not isinstance(X, np.ndarray):
             raise TypeError("X must be a numpy n-dimensional array")
-        
+
         if not np.isfinite(X).all():
             raise ValueError("X contains NaN or infinity")
-        
-        if not (np.issubdtype(X.dtype, np.integer) or np.issubdtype(X.dtype, np.floating)):
+
+        if not (
+            np.issubdtype(X.dtype, np.integer) or np.issubdtype(X.dtype, np.floating)
+        ):
             raise TypeError("X must have all numeric values")
 
         if X.ndim != 2 or X.shape[1] != self._arch[0]:
@@ -120,21 +122,23 @@ class NeuralNetwork:
             raise ValueError("Empty dataset")
 
     def _validate_X_y(self, X, y):
-        
+
         self._validate_X(X)
-        
+
         if y is None:
             raise ValueError("y is required")
-        
+
         if not isinstance(y, np.ndarray):
             raise TypeError("y must be a numpy n-dimensional array")
-        
+
         if not np.isfinite(y).all():
             raise ValueError("y contains NaN or infinity")
-        
-        if not (np.issubdtype(y.dtype, np.integer) or np.issubdtype(y.dtype, np.floating)):
+
+        if not (
+            np.issubdtype(y.dtype, np.integer) or np.issubdtype(y.dtype, np.floating)
+        ):
             raise TypeError("y must have all numeric values")
-        
+
         if y.ndim != 2 or y.shape != (X.shape[0], self._arch[-1]):
             raise ValueError("Invalid target shape")
 
@@ -347,9 +351,3 @@ class NeuralNetwork:
         print(self.count_parameters())
         print("Hidden activation: ReLU")
         print("Output activation: Linear")
-
-
-if __name__ == "__main__":
-    NeuralNetwork(None)
-    NeuralNetwork(42)
-    NeuralNetwork("8, 64, 1")
