@@ -142,15 +142,12 @@ with categorical_tab.container():
                 categorical_tab.columns(3)
             )
             with categorical_tab.container():
-                with categorical_tab_c1.container():
-                    with st.container(border=True):
-                        st.metric("Unique values", X[c_tab_feature].nunique())
-                with categorical_tab_c2.container():
-                    with st.container(border=True):
-                        st.metric("Most frequent", str(feature_data.idxmax()))
-                with categorical_tab_c3.container():
-                    with st.container(border=True):
-                        st.metric("Frequency", feature_data.max())
+                with categorical_tab_c1.container(), st.container(border=True):
+                    st.metric("Unique values", X[c_tab_feature].nunique())
+                with categorical_tab_c2.container(), st.container(border=True):
+                    st.metric("Most frequent", str(feature_data.idxmax()))
+                with categorical_tab_c3.container(), st.container(border=True):
+                    st.metric("Frequency", feature_data.max())
 
             with categorical_tab.container(border=True):
                 st.subheader("Category distribution (Top 20)")
