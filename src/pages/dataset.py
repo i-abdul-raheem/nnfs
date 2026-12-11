@@ -1,6 +1,8 @@
 import pandas as pd
 import streamlit as st
 
+from utils.session_state import invalidate_preprocessing
+
 st.title("Dataset Upload")
 uploaded_file = st.file_uploader(
     "Upload a dataset and configure your regression problem.",
@@ -32,7 +34,11 @@ if df is not None:
     target = st.selectbox(
         "Target column",
         options=numeric_cols,
-        index=numeric_cols.index(saved_target) if saved_target in numeric_cols else 0,
+        index=(
+            numeric_cols.index(saved_target)
+            if isinstance(saved_target, str) and saved_target in numeric_cols
+            else 0
+        ),
     )
     if target:
         input_features = df.drop(columns=[target])
@@ -54,6 +60,22 @@ if df is not None:
         if st.button("Save dataset", disabled=not inputs):
             X = df[inputs]
             y = df[target]
+            old_df = st.session_state.get("df")
+            old_X = st.session_state.get("X")
+            old_y = st.session_state.get("y")
+
+            dataset_changed = old_df is None or not old_df.equals(df)
+
+            features_changed = old_X is None or not old_X.equals(X)
+
+            target_changed = (
+                old_y is None
+                or not old_y.equals(y)
+                or st.session_state.get("target_column") != target
+            )
+
+            if dataset_changed or features_changed or target_changed:
+                invalidate_preprocessing()
             st.session_state["df"] = df
             st.session_state["X"] = X
             st.session_state["y"] = y

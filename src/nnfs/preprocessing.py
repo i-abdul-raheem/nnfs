@@ -1,4 +1,4 @@
-from typing import Literal
+from typing import Literal, TypedDict
 
 import numpy as np
 import pandas as pd
@@ -221,6 +221,40 @@ def scale_target(
         target_scaler,
     )
 
+class PrepareDataResponse(TypedDict):
+    # Processed features
+    X_train: np.ndarray
+    X_val: np.ndarray
+    X_test: np.ndarray
+
+    # Training-ready targets
+    y_train: np.ndarray
+    y_val: np.ndarray
+    y_test: np.ndarray
+
+    # Original unscaled targets
+    y_train_raw: np.ndarray
+    y_val_raw: np.ndarray
+    y_test_raw: np.ndarray
+
+    # Fitted preprocessing objects
+    preprocessor: ColumnTransformer
+    target_scaler: StandardScaler | None
+
+    # Feature information
+    feature_names: list[str]
+    original_feature_count: int
+    cleaned_feature_count: int
+    processed_feature_count: int
+
+    # Dataset statistics
+    original_sample_count: int
+    cleaned_sample_count: int
+    removed_samples: int
+    removed_features: int
+    train_sample_count: int
+    val_sample_count: int
+    test_sample_count: int
 
 def prepare_data(
     X: pd.DataFrame,
@@ -233,7 +267,7 @@ def prepare_data(
     categorical_strategy: Literal["most_frequent", "constant"] = "most_frequent",
     scale_y: bool = True,
     random_state: int = 42,
-) -> dict:
+) -> PrepareDataResponse:
     original_sample_count = X.shape[0]
     original_feature_count = X.shape[1]
     X_cleaned, y_cleaned = clean_dataset(X, y)
