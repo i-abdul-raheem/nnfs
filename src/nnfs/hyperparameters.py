@@ -1,6 +1,6 @@
 from itertools import product
 
-from src.nnfs.NeuralNetwork import NeuralNetwork
+from nnfs.NeuralNetwork import NeuralNetwork
 
 import numpy as np
 import pandas as pd

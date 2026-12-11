@@ -26,6 +26,11 @@ if st.session_state.get("df") is not None:
                 title="Data Preprocessing",
                 icon=":material/tune:",
             ),
+            st.Page(
+                "pages/model_configuration.py",
+                title="Model Configuration",
+                icon=":material/account_tree:",
+            ),
         ]
     )
 

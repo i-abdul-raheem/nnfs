@@ -1,9 +1,8 @@
 import streamlit as st
 
 
-def invalidate_model() -> None:
+def invalidate_training() -> None:
     keys = (
-        "model_config",
         "trained_model",
         "training_results",
         "evaluation_results",
@@ -12,6 +11,11 @@ def invalidate_model() -> None:
 
     for key in keys:
         st.session_state.pop(key, None)
+
+
+def invalidate_model() -> None:
+    st.session_state.pop("model_config", None)
+    invalidate_training()
 
 
 def invalidate_preprocessing() -> None:
