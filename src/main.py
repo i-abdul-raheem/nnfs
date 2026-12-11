@@ -14,12 +14,19 @@ pages = [
 ]
 
 if st.session_state.get("df") is not None:
-    pages.append(
-        st.Page(
-            "pages/analysis.py",
-            title="Auto EDA",
-            icon=":material/analytics:",
-        )
+    pages.extend(
+        [
+            st.Page(
+                "pages/analysis.py",
+                title="Auto EDA",
+                icon=":material/analytics:",
+            ),
+            st.Page(
+                "pages/preprocessing.py",
+                title="Data Preprocessing",
+                icon=":material/tune:",
+            ),
+        ]
     )
 
 navigation = st.navigation(pages)
