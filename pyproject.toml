@@ -1,13 +1,14 @@
 [project]
 name = "nnfs"
 version = "0.1.0"
-description = "Add your description here"
+description = "Interactive regression studio powered by a NumPy neural network"
 readme = "README.md"
 authors = [
     { name = "Abdul Raheem", email = "abdulraheem.arhex@gmail.com" }
 ]
 requires-python = ">=3.12"
 dependencies = [
+    "joblib>=1.4",
     "graphviz>=0.21",
     "ipykernel>=7.4.0",
     "ipywidgets>=8.1.9",
@@ -20,7 +21,7 @@ dependencies = [
 ]
 
 [project.scripts]
-main = "main:main"
+nnfs = "nnfs.cli:main"
 
 [build-system]
 requires = ["uv_build>=0.12.1,<0.13.0"]

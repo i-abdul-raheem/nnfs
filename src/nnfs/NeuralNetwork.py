@@ -245,17 +245,21 @@ class NeuralNetwork:
         batch_size=32,
         patience=10,
         min_delta=0.00001,
+        early_stopping=True,
+        epoch_callback=None,
+        show_progress=True,
     ):
         self._validate_hyperparameters(lr, epochs, batch_size, patience, min_delta)
         self._validate_training_data(X, y, X_val, y_val)
         self.best_val_loss = np.inf
         wait = 0
+        patience_reference = np.inf
         self.train_loss_history = []
         self.val_loss_history = []
         self.best_weights = [w.copy() for w in self.weights]
         self.best_biases = [b.copy() for b in self.biases]
         start_time = perf_counter()
-        for epoch in tqdm(range(epochs)):
+        for epoch in tqdm(range(epochs), disable=not show_progress):
             indices = self.rng.permutation(len(X))
             X = X[indices]
             y = y[indices]
@@ -270,20 +274,25 @@ class NeuralNetwork:
             val_y_hat, cache = self.forward(X_val)
             val_L = self.loss(y_val, val_y_hat)
             self.val_loss_history.append(val_L)
-            if self.best_val_loss - val_L > min_delta:
+            if not np.isfinite(train_L) or not np.isfinite(val_L):
+                raise FloatingPointError("Training diverged. Reduce the learning rate.")
+            if val_L < self.best_val_loss:
                 self.best_val_loss = val_L
                 self.best_weights = [w.copy() for w in self.weights]
                 self.best_biases = [b.copy() for b in self.biases]
+            if patience_reference - val_L > min_delta:
+                patience_reference = val_L
                 wait = 0
             else:
                 wait += 1
-
-            if wait >= patience:
-                print(f"Early stopping at epoch {epoch + 1}")
+            if epoch_callback is not None:
+                epoch_callback(epoch + 1, epochs, float(train_L), float(val_L))
+            if early_stopping and wait >= patience:
                 break
         self.train_time = perf_counter() - start_time
-        self.weights = [w.copy() for w in self.best_weights]
-        self.biases = [b.copy() for b in self.best_biases]
+        if early_stopping:
+            self.weights = [w.copy() for w in self.best_weights]
+            self.biases = [b.copy() for b in self.best_biases]
 
     def evaluate(self, X, y):
         self._validate_X_y(X, y)

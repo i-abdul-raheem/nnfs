@@ -34,5 +34,12 @@ if st.session_state.get("df") is not None:
         ]
     )
 
+if st.session_state.get("model_config") is not None and st.session_state.get("prepared_data") is not None:
+    pages.append(st.Page("pages/training.py", title="Model Training", icon=":material/model_training:"))
+if st.session_state.get("trained_model") is not None and st.session_state.get("prepared_data") is not None:
+    pages.extend([
+        st.Page("pages/evaluation.py", title="Model Evaluation", icon=":material/monitoring:"),
+        st.Page("pages/prediction.py", title="Prediction & Export", icon=":material/download:"),
+    ])
 navigation = st.navigation(pages)
 navigation.run()

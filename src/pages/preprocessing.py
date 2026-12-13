@@ -172,6 +172,7 @@ if st.button("Preprocess dataset", type="primary"):
     else:
         st.session_state["prepared_data"] = result
         st.session_state["preprocessing_config"] = config.copy()
+        st.rerun()
 
 prepared_data: PrepareDataResponse | None = st.session_state.get("prepared_data")
 with st.container():

@@ -13,7 +13,14 @@ uploaded_file = st.file_uploader(
 df = st.session_state.get("df")
 
 if uploaded_file is not None:
-    df = pd.read_csv(uploaded_file, sep=None, engine="python")
+    try:
+        df = pd.read_csv(uploaded_file, sep=None, engine="python")
+    except (ValueError, UnicodeError) as exc:
+        st.error(f"Cannot read CSV: {exc}")
+        st.stop()
+    if df.empty or df.shape[1] < 2:
+        st.error("Provide a non-empty dataset with at least two columns.")
+        st.stop()
 
 if df is not None:
     saved_inputs = st.session_state.get("feature_columns")

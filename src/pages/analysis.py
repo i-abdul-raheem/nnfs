@@ -1,5 +1,6 @@
 import matplotlib.pyplot as plt
 import pandas as pd
+import numpy as np
 import streamlit as st
 
 is_dark = st.context.theme.type == "dark"
@@ -33,8 +34,8 @@ if st.session_state.get("df") is None:
     st.error("Dataset not uploaded yet. Please upload a dataset.")
     st.stop()
 df = st.session_state["df"]
-X = st.session_state["X"]
-y = st.session_state["y"]
+X = st.session_state["X"].replace([np.inf, -np.inf], np.nan)
+y = st.session_state["y"].replace([np.inf, -np.inf], np.nan)
 inputs = st.session_state["feature_columns"]
 target = st.session_state["target_column"]
 st.title("Exploratory Data Analysis")
